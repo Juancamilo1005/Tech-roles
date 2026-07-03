@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cargos de Tecnología 2026 | Tech Roles Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: radial-gradient(circle at 10% 0%, #0d1b2e 0%, #060a13 45%, #05070d 100%); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2a3a52; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a4f6e; }
+  .glass { background: rgba(17, 27, 43, 0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.07); }
+  .fade-in { animation: fadeIn .25s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+</style>
+</head>
+<body class="text-slate-100 min-h-screen">
+<div id="root"></div>
+
+<script src="data/areas.js"></script>
+<script src="data/glossary-part1.js"></script>
+<script src="data/glossary-part2.js"></script>
+<script src="data/glossary-part3.js"></script>
+<script src="data/glossary-part4.js"></script>
+<script src="data/glossary-part5.js"></script>
+<script src="data/glossary-part6.js"></script>
+<script src="data/roles-part1.js"></script>
+<script src="data/roles-part2.js"></script>
+<script src="data/roles-part3.js"></script>
+<script src="data/roles-part4.js"></script>
+<script src="data/roles-part5.js"></script>
+<script type="text/babel">
+const { useState, useMemo, useEffect, useRef } = React;
+
+/* ============ i18n ============ */
+const UI_TEXT = {
+  es: {
+    appTitle: "Cargos de Tecnología",
+    appTag: "2026",
+    appSubtitle: "Explora los cargos de tecnología del mercado laboral, sus perfiles completos y el glosario técnico.",
+    navRoles: "Cargos",
+    navOrgCharts: "Organigramas",
+    navGlossary: "Glosario",
+    searchRolesPlaceholder: "Buscar cargo por nombre...",
+    filterArea: "Área de tecnología",
+    filterSpecialty: "Especialidad",
+    allAreas: "Todas las áreas",
+    allSpecialties: "Todas las especialidades",
+    resultsFound: "cargos encontrados",
+    noResults: "No se encontraron cargos con estos filtros.",
+    selectRolePrompt: "Selecciona un cargo de la lista para ver su perfil completo.",
+    tabPurpose: "Propósito",
+    tabResponsibilities: "Responsabilidades",
+    tabSkills: "Skills & Herramientas",
+    purposeTitle: "Propósito del cargo",
+    responsibilitiesTitle: "Responsabilidades principales",
+    skillsTitle: "Skills, lenguajes y herramientas",
+    skillsHint: "Haz clic en cualquier skill para ver su explicación en lenguaje sencillo.",
+    reportsToLabel: "Reporta a",
+    noReportsTo: "Nivel más alto (no reporta a otro cargo dentro del área)",
+    levelLabel: "Nivel",
+    areaLabel: "Área",
+    specialtyLabel: "Especialidad",
+    viewOrgChart: "Ver en organigrama",
+    level_individual: "Individual / Especialista",
+    level_manager: "Gerencial / Liderazgo de equipo",
+    level_executive: "Ejecutivo",
+    orgChartsTitle: "Organigramas por área",
+    orgChartsSubtitle: "Selecciona un área para ver su estructura típica de reporte. Haz clic en cualquier cargo para ver su perfil completo.",
+    selectAreaOrgChart: "Área:",
+    glossaryTitle: "Glosario Tecnológico",
+    glossarySubtitle: "Busca cualquier término, lenguaje, herramienta o concepto de tecnología y entiende qué significa en palabras simples.",
+    glossarySearchPlaceholder: "Buscar término (ej. API, Python, Scrum, Docker...)",
+    glossaryAllCategories: "Todas las categorías",
+    glossaryResultsCount: "términos encontrados",
+    glossaryNoResults: "No se encontraron términos que coincidan con tu búsqueda.",
+    example: "Ejemplo",
+    closeModal: "Cerrar",
+    skillModalNotFound: "Término no encontrado en el glosario.",
+    langButton: "Idioma",
+    footerText: "Herramienta de referencia sobre cargos de tecnología · Mercado laboral 2026",
+    heroCtaRoles: "Explorar cargos",
+    heroCtaGlossary: "Ver glosario",
+    clearFilters: "Limpiar filtros",
+    category_language: "Lenguajes de Programación",
+    category_frontend: "Frontend",
+    category_backend: "Backend",
+    category_mobile: "Desarrollo Móvil",
+    category_database: "Bases de Datos",
+    category_datatool: "Herramientas de Datos",
+    category_cloud: "Cloud & Infraestructura",
+    category_devops: "DevOps & SRE",
+    category_security: "Ciberseguridad",
+    category_ai: "Inteligencia Artificial",
+    category_qa: "Calidad & Testing",
+    category_methodology: "Metodologías & Gestión",
+    category_ux: "Diseño UX/UI",
+    category_general: "Conceptos Generales",
+    category_softskill: "Habilidades Blandas",
+    category_library: "Librerías",
+  },
+  en: {
+    appTitle: "Tech Roles",
+    appTag: "2026",
+    appSubtitle: "Explore technology job roles in the market, their full profiles and the technical glossary.",
+    navRoles: "Roles",
+    navOrgCharts: "Org Charts",
+    navGlossary: "Glossary",
+    searchRolesPlaceholder: "Search a role by name...",
+    filterArea: "Technology area",
+    filterSpecialty: "Specialty",
+    allAreas: "All areas",
+    allSpecialties: "All specialties",
+    resultsFound: "roles found",
+    noResults: "No roles found with these filters.",
+    selectRolePrompt: "Select a role from the list to see its full profile.",
+    tabPurpose: "Purpose",
+    tabResponsibilities: "Responsibilities",
+    tabSkills: "Skills & Tools",
+    purposeTitle: "Purpose of the role",
+    responsibilitiesTitle: "Main responsibilities",
+    skillsTitle: "Skills, languages and tools",
+    skillsHint: "Click on any skill to see its explanation in plain language.",
+    reportsToLabel: "Reports to",
+    noReportsTo: "Top level (does not report to another role within the area)",
+    levelLabel: "Level",
+    areaLabel: "Area",
+    specialtyLabel: "Specialty",
+    viewOrgChart: "View in org chart",
+    level_individual: "Individual Contributor",
+    level_manager: "Manager / Team Lead",
+    level_executive: "Executive",
+    orgChartsTitle: "Org Charts by Area",
+    orgChartsSubtitle: "Select an area to see its typical reporting structure. Click any role to see its full profile.",
+    selectAreaOrgChart: "Area:",
+    glossaryTitle: "Technology Glossary",
+    glossarySubtitle: "Search any technology term, language, tool or concept and understand what it means in simple words.",
+    glossarySearchPlaceholder: "Search a term (e.g. API, Python, Scrum, Docker...)",
+    glossaryAllCategories: "All categories",
+    glossaryResultsCount: "terms found",
+    glossaryNoResults: "No terms found matching your search.",
+    example: "Example",
+    closeModal: "Close",
+    skillModalNotFound: "Term not found in the glossary.",
+    langButton: "Language",
+    footerText: "Technology roles reference tool · 2026 job market",
+    heroCtaRoles: "Explore roles",
+    heroCtaGlossary: "View glossary",
+    clearFilters: "Clear filters",
+    category_language: "Programming Languages",
+    category_frontend: "Frontend",
+    category_backend: "Backend",
+    category_mobile: "Mobile Development",
+    category_database: "Databases",
+    category_datatool: "Data Tools",
+    category_cloud: "Cloud & Infrastructure",
+    category_devops: "DevOps & SRE",
+    category_security: "Cybersecurity",
+    category_ai: "Artificial Intelligence",
+    category_qa: "Quality & Testing",
+    category_methodology: "Methodologies & Management",
+    category_ux: "UX/UI Design",
+    category_general: "General Concepts",
+    category_softskill: "Soft Skills",
+    category_library: "Libraries",
+  }
+};
+
+const CATEGORY_ORDER = ["language","library","frontend","backend","mobile","database","datatool","cloud","devops","security","ai","qa","methodology","ux","general","softskill"];
+
+function t(lang, key) { return (UI_TEXT[lang] && UI_TEXT[lang][key]) || key; }
+function catLabel(lang, cat) { return t(lang, "category_" + cat); }
+function levelLabel(lang, level) {
+  if (level === "manager") return t(lang, "level_manager");
+  if (level === "executive") return t(lang, "level_executive");
+  return t(lang, "level_individual");
+}
+
+/* ============ Data lookups ============ */
+const glossaryById = {};
+GLOSSARY.forEach(g => { glossaryById[g.id] = g; });
+const roleById = {};
+ROLES.forEach(r => { roleById[r.id] = r; });
+const areaById = {};
+AREAS.forEach(a => { areaById[a.id] = a; });
+const specialtyById = {};
+SPECIALTIES.forEach(s => { specialtyById[s.id] = s; });
+
+function getAreaColor(areaId) {
+  const a = areaById[areaId];
+  return a ? a.color : "#38bdf8";
+}
+function getAreaColorTo(areaId) {
+  const a = areaById[areaId];
+  return a ? a.colorTo : "#818cf8";
+}
+
+/* ============ Small UI atoms ============ */
+function AreaBadge({ areaId, lang, size }) {
+  const area = areaById[areaId];
+  if (!area) return null;
+  const small = size === "sm";
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border font-medium ${small ? "px-2 py-0.5 text-[11px]" : "px-3 py-1 text-xs"}`}
+      style={{ borderColor: area.color + "55", background: area.color + "14", color: area.color }}
+    >
+      <span>{area.icon}</span>
+      <span>{area[lang].name}</span>
+    </span>
+  );
+}
+
+function LevelBadge({ level, lang }) {
+  const colors = { "individual-contributor": "#38bdf8", "manager": "#facc15", "executive": "#f472b6" };
+  const c = colors[level] || "#94a3b8";
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border" style={{ borderColor: c + "55", background: c + "14", color: c }}>
+      {levelLabel(lang, level)}
+    </span>
+  );
+}
+
+/* ============ Skill Modal ============ */
+function SkillModal({ skillId, lang, onClose }) {
+  if (!skillId) return null;
+  const s = glossaryById[skillId];
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 fade-in" onClick={onClose}>
+      <div
+        className="glass max-w-lg w-full rounded-2xl p-6 shadow-2xl fade-in"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {!s ? (
+          <p className="text-slate-300">{t(lang, "skillModalNotFound")}</p>
+        ) : (
+          <React.Fragment>
+            <div className="flex items-start justify-between gap-4 mb-3">
+              <div>
+                <span className="text-xs uppercase tracking-wide text-cyan-400 font-semibold">{catLabel(lang, s.category)}</span>
+                <h3 className="text-2xl font-bold text-white mt-1">{s[lang].term}</h3>
+              </div>
+              <button onClick={onClose} className="shrink-0 rounded-full w-8 h-8 flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+            </div>
+            <p className="text-slate-200 leading-relaxed mb-4">{s[lang].def}</p>
+            <div className="rounded-xl bg-cyan-500/10 border border-cyan-500/20 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-cyan-300 mb-1">{t(lang, "example")}</p>
+              <p className="text-slate-200 text-sm leading-relaxed">{s[lang].example}</p>
+            </div>
+          </React.Fragment>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============ Header ============ */
+function Header({ lang, setLang, page, setPage }) {
+  const navItems = [
+    { id: "roles", label: t(lang, "navRoles"), icon: "🧑‍💻" },
+    { id: "orgcharts", label: t(lang, "navOrgCharts"), icon: "🗂️" },
+    { id: "glossary", label: t(lang, "navGlossary"), icon: "📖" },
+  ];
+  return (
+    <header className="sticky top-0 z-40 glass border-b border-slate-800/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 cursor-pointer" onClick={() => setPage("roles")}>
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-lg font-bold shadow-lg shadow-cyan-500/20">⌘</div>
+          <div>
+            <h1 className="text-lg font-extrabold leading-tight bg-gradient-to-r from-cyan-300 via-sky-300 to-indigo-300 bg-clip-text text-transparent">
+              {t(lang, "appTitle")} <span className="text-slate-400 font-semibold">{t(lang, "appTag")}</span>
+            </h1>
+          </div>
+        </div>
+
+        <nav className="flex items-center gap-1 bg-slate-900/60 border border-slate-800 rounded-full p-1">
+          {navItems.map(item => (
+            <button
+              key={item.id}
+              onClick={() => setPage(item.id)}
+              className={`px-3 sm:px-4 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                page === item.id ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md" : "text-slate-300 hover:text-white hover:bg-slate-800"
+              }`}
+            >
+              <span>{item.icon}</span>
+              <span className="hidden sm:inline">{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="flex items-center bg-slate-900/60 border border-slate-800 rounded-full p-1 text-sm font-semibold">
+          <button
+            onClick={() => setLang("es")}
+            className={`px-3 py-1.5 rounded-full transition-colors ${lang === "es" ? "bg-cyan-500 text-slate-900" : "text-slate-300 hover:text-white"}`}
+          >ES</button>
+          <button
+            onClick={() => setLang("en")}
+            className={`px-3 py-1.5 rounded-full transition-colors ${lang === "en" ? "bg-cyan-500 text-slate-900" : "text-slate-300 hover:text-white"}`}
+          >EN</button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* ============ Roles Explorer Page ============ */
+function RolesPage({ lang, selectedRoleId, setSelectedRoleId, initialAreaId, onOpenSkill }) {
+  const [areaFilter, setAreaFilter] = useState(initialAreaId || "");
+  const [specialtyFilter, setSpecialtyFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("purpose");
+  const listRef = useRef(null);
+
+  useEffect(() => {
+    if (initialAreaId) {
+      setAreaFilter(initialAreaId);
+      setSpecialtyFilter("");
+    }
+  }, [initialAreaId]);
+
+  useEffect(() => { setTab("purpose"); }, [selectedRoleId]);
+
+  const specialtiesForArea = useMemo(() => {
+    if (!areaFilter) return [];
+    return SPECIALTIES.filter(s => s.areaId === areaFilter);
+  }, [areaFilter]);
+
+  const filteredRoles = useMemo(() => {
+    return ROLES.filter(r => {
+      if (areaFilter && r.areaId !== areaFilter) return false;
+      if (specialtyFilter && r.specialtyId !== specialtyFilter) return false;
+      if (search.trim()) {
+        const q = search.trim().toLowerCase();
+        if (!r[lang].title.toLowerCase().includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => a[lang].title.localeCompare(b[lang].title));
+  }, [areaFilter, specialtyFilter, search, lang]);
+
+  const selectedRole = selectedRoleId ? roleById[selectedRoleId] : null;
+
+  const skillsByCategory = useMemo(() => {
+    if (!selectedRole) return [];
+    const groups = {};
+    selectedRole.skillIds.forEach(sid => {
+      const s = glossaryById[sid];
+      if (!s) return;
+      if (!groups[s.category]) groups[s.category] = [];
+      groups[s.category].push(sid);
+    });
+    return CATEGORY_ORDER.filter(c => groups[c]).map(c => ({ category: c, skillIds: groups[c] }));
+  }, [selectedRole]);
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6">
+      {/* Filters + list */}
+      <div className="flex flex-col gap-4">
+        <div className="glass rounded-2xl p-4">
+          <input
+            type="text"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder={t(lang, "searchRolesPlaceholder")}
+            className="w-full bg-slate-900/70 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/60 mb-3"
+          />
+          <label className="text-xs font-semibold text-slate-400 uppercase tracking-wide">{t(lang, "filterArea")}</label>
+          <select
+            value={areaFilter}
+            onChange={e => { setAreaFilter(e.target.value); setSpecialtyFilter(""); }}
+            className="w-full mt-1 bg-slate-900/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/60 mb-3"
+          >
+            <option value="">{t(lang, "allAreas")}</option>
+            {AREAS.map(a => <option key={a.id} value={a.id}>{a.icon} {a[lang].name}</option>)}
+          </select>
+
+          {areaFilter && (
+            <React.Fragment>
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wide">{t(lang, "filterSpecialty")}</label>
+              <select
+                value={specialtyFilter}
+                onChange={e => setSpecialtyFilter(e.target.value)}
+                className="w-full mt-1 bg-slate-900/70 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/60"
+              >
+                <option value="">{t(lang, "allSpecialties")}</option>
+                {specialtiesForArea.map(s => <option key={s.id} value={s.id}>{s[lang]}</option>)}
+              </select>
+            </React.Fragment>
+          )}
+
+          {(areaFilter || specialtyFilter || search) && (
+            <button
+              onClick={() => { setAreaFilter(""); setSpecialtyFilter(""); setSearch(""); }}
+              className="mt-3 text-xs text-cyan-400 hover:text-cyan-300 font-medium"
+            >{t(lang, "clearFilters")} ✕</button>
+          )}
+        </div>
+
+        <p className="text-xs text-slate-500 px-1">{filteredRoles.length} {t(lang, "resultsFound")}</p>
+
+        <div ref={listRef} className="flex flex-col gap-2 max-h-[65vh] overflow-y-auto pr-1">
+          {filteredRoles.length === 0 && (
+            <div className="glass rounded-2xl p-6 text-center text-sm text-slate-400">{t(lang, "noResults")}</div>
+          )}
+          {filteredRoles.map(r => {
+            const area = areaById[r.areaId];
+            const active = selectedRoleId === r.id;
+            return (
+              <button
+                key={r.id}
+                onClick={() => setSelectedRoleId(r.id)}
+                className={`text-left glass rounded-xl p-3.5 transition-all border ${active ? "border-cyan-400/70 ring-1 ring-cyan-400/40" : "border-transparent hover:border-slate-700"}`}
+                style={active ? { boxShadow: `0 0 0 1px ${area.color}55 inset` } : {}}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-sm text-white">{r[lang].title}</span>
+                  <span className="text-lg">{area.icon}</span>
+                </div>
+                <div className="mt-1.5 flex items-center gap-2 flex-wrap">
+                  <AreaBadge areaId={r.areaId} lang={lang} size="sm" />
+                  <span className="text-[11px] text-slate-500">{specialtyById[r.specialtyId][lang]}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Detail panel */}
+      <div className="glass rounded-2xl p-6 sm:p-8 min-h-[70vh]">
+        {!selectedRole ? (
+          <div className="h-full flex flex-col items-center justify-center text-center py-24 text-slate-400">
+            <div className="text-5xl mb-4">🧭</div>
+            <p className="max-w-sm">{t(lang, "selectRolePrompt")}</p>
+          </div>
+        ) : (
+          <div className="fade-in" key={selectedRole.id}>
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <AreaBadge areaId={selectedRole.areaId} lang={lang} />
+              <LevelBadge level={selectedRole.level} lang={lang} />
+            </div>
+            <h2 className="text-3xl font-extrabold text-white mb-1">{selectedRole[lang].title}</h2>
+            <p className="text-sm text-slate-400 mb-6">{specialtyById[selectedRole.specialtyId][lang]}</p>
+
+            <div className="flex gap-1 bg-slate-900/60 border border-slate-800 rounded-full p-1 w-fit mb-6">
+              {["purpose", "responsibilities", "skills"].map(tb => (
+                <button
+                  key={tb}
+                  onClick={() => setTab(tb)}
+                  className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${tab === tb ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white" : "text-slate-300 hover:text-white"}`}
+                >
+                  {t(lang, tb === "purpose" ? "tabPurpose" : tb === "responsibilities" ? "tabResponsibilities" : "tabSkills")}
+                </button>
+              ))}
+            </div>
+
+            {tab === "purpose" && (
+              <div className="fade-in">
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-cyan-400 mb-2">{t(lang, "purposeTitle")}</h3>
+                <p className="text-slate-200 leading-relaxed text-base">{selectedRole[lang].purpose}</p>
+
+                <div className="mt-8 grid sm:grid-cols-2 gap-4">
+                  <div className="rounded-xl bg-slate-900/50 border border-slate-800 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">{t(lang, "areaLabel")}</p>
+                    <p className="text-slate-100 font-medium">{areaById[selectedRole.areaId][lang].name}</p>
+                  </div>
+                  <div className="rounded-xl bg-slate-900/50 border border-slate-800 p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">{t(lang, "reportsToLabel")}</p>
+                    <p className="text-slate-100 font-medium">
+                      {selectedRole.reportsTo && roleById[selectedRole.reportsTo]
+                        ? roleById[selectedRole.reportsTo][lang].title
+                        : t(lang, "noReportsTo")}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {tab === "responsibilities" && (
+              <div className="fade-in">
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-cyan-400 mb-3">{t(lang, "responsibilitiesTitle")}</h3>
+                <ul className="space-y-2.5">
+                  {selectedRole[lang].responsibilities.map((r, i) => (
+                    <li key={i} className="flex items-start gap-3 text-slate-200 leading-relaxed">
+                      <span className="mt-1 w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0"></span>
+                      <span>{r}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {tab === "skills" && (
+              <div className="fade-in">
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-cyan-400 mb-1">{t(lang, "skillsTitle")}</h3>
+                <p className="text-xs text-slate-500 mb-4">{t(lang, "skillsHint")}</p>
+                <div className="flex flex-col gap-5">
+                  {skillsByCategory.map(group => (
+                    <div key={group.category}>
+                      <p className="text-xs font-semibold text-slate-400 mb-2">{catLabel(lang, group.category)}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {group.skillIds.map(sid => {
+                          const s = glossaryById[sid];
+                          return (
+                            <button
+                              key={sid}
+                              onClick={() => onOpenSkill(sid)}
+                              className="rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-1.5 text-sm text-slate-200 hover:border-cyan-400 hover:bg-slate-800 hover:text-cyan-300 transition-colors"
+                            >
+                              {s[lang].term}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============ Org Charts Page ============ */
+function getAncestors(roleId) {
+  const chain = [];
+  let current = roleById[roleId];
+  while (current && current.reportsTo) {
+    const parent = roleById[current.reportsTo];
+    if (!parent) break;
+    chain.push(parent.id);
+    current = parent;
+  }
+  return chain;
+}
+
+function buildAreaTree(areaId) {
+  const primaryIds = ROLES.filter(r => r.areaId === areaId).map(r => r.id);
+  const nodeSet = new Set(primaryIds);
+  primaryIds.forEach(id => getAncestors(id).forEach(a => nodeSet.add(a)));
+  const nodes = Array.from(nodeSet).map(id => roleById[id]);
+  const roots = nodes.filter(n => !n.reportsTo || !nodeSet.has(n.reportsTo));
+  const childrenOf = (id) => nodes.filter(n => n.reportsTo === id).sort((a, b) => a.id.localeCompare(b.id));
+  return { roots, childrenOf, nodeSet };
+}
+
+/* Tree layout: bottom-up subtree-width computation, parents centered over
+   the midpoint of their children (classic Reingold-Tilford-style approach). */
+const NODE_W = 208;
+const NODE_H = 80;
+const GAP_X = 32;
+const GAP_Y = 56;
+const ROW_H = NODE_H + GAP_Y;
+
+function computeTreeLayout(roots, childrenOf) {
+  const slotOf = {};
+  const depthOf = {};
+  const subtreeWidth = {};
+  let leafCounter = 0;
+  let maxDepth = 0;
+
+  function visit(node, depth) {
+    maxDepth = Math.max(maxDepth, depth);
+    depthOf[node.id] = depth;
+    const kids = childrenOf(node.id);
+    if (kids.length === 0) {
+      const slot = leafCounter;
+      leafCounter += 1;
+      slotOf[node.id] = slot;
+      subtreeWidth[node.id] = 1;
+      return;
+    }
+    let width = 0;
+    kids.forEach(k => { visit(k, depth + 1); width += subtreeWidth[k.id]; });
+    const childSlots = kids.map(k => slotOf[k.id]);
+    slotOf[node.id] = (Math.min(...childSlots) + Math.max(...childSlots)) / 2;
+    subtreeWidth[node.id] = width;
+  }
+
+  roots.forEach(r => visit(r, 0));
+
+  return { slotOf, depthOf, maxDepth, totalSlots: Math.max(leafCounter, 1) };
+}
+
+function xCenter(slot) { return slot * (NODE_W + GAP_X) + NODE_W / 2; }
+function yTop(depth) { return depth * ROW_H; }
+
+function OrgChartCanvas({ tree, lang, onSelect }) {
+  const layout = useMemo(() => computeTreeLayout(tree.roots, tree.childrenOf), [tree]);
+  const allNodes = useMemo(() => Array.from(tree.nodeSet).map(id => roleById[id]), [tree]);
+
+  const width = layout.totalSlots * (NODE_W + GAP_X) - GAP_X;
+  const height = (layout.maxDepth + 1) * ROW_H - GAP_Y;
+
+  const connectors = [];
+  allNodes.forEach(n => {
+    const kids = tree.childrenOf(n.id);
+    if (kids.length === 0) return;
+    const px = xCenter(layout.slotOf[n.id]);
+    const py = yTop(layout.depthOf[n.id]) + NODE_H;
+    const midY = py + GAP_Y / 2;
+    const childXs = kids.map(k => xCenter(layout.slotOf[k.id]));
+    const childTopY = yTop(layout.depthOf[kids[0].id]);
+
+    connectors.push(<line key={n.id + "-trunk"} x1={px} y1={py} x2={px} y2={midY} stroke="#2a3a52" strokeWidth="2" />);
+    if (kids.length > 1) {
+      connectors.push(<line key={n.id + "-bus"} x1={Math.min(...childXs)} y1={midY} x2={Math.max(...childXs)} y2={midY} stroke="#2a3a52" strokeWidth="2" />);
+    }
+    kids.forEach(k => {
+      const cx = xCenter(layout.slotOf[k.id]);
+      connectors.push(<line key={n.id + "-" + k.id} x1={cx} y1={midY} x2={cx} y2={childTopY} stroke="#2a3a52" strokeWidth="2" />);
+    });
+  });
+
+  return (
+    <div className="relative" style={{ width, height }}>
+      <svg className="absolute inset-0" width={width} height={height} style={{ pointerEvents: "none" }}>
+        {connectors}
+      </svg>
+      {allNodes.map(n => {
+        const area = areaById[n.areaId];
+        const slot = layout.slotOf[n.id];
+        const depth = layout.depthOf[n.id];
+        return (
+          <button
+            key={n.id}
+            onClick={() => onSelect(n.id)}
+            className="absolute glass rounded-xl px-4 py-2.5 text-left hover:border-cyan-400/70 border border-slate-700 transition-all shadow-lg overflow-hidden flex flex-col justify-center"
+            style={{
+              left: xCenter(slot) - NODE_W / 2,
+              top: yTop(depth),
+              width: NODE_W,
+              height: NODE_H,
+              boxShadow: `0 0 0 1px ${area.color}33 inset`,
+            }}
+          >
+            <div className="flex items-center gap-1.5 mb-1">
+              <span>{area.icon}</span>
+              <span className="text-[10px] uppercase tracking-wide font-semibold truncate" style={{ color: area.color }}>{area[lang].name}</span>
+            </div>
+            <p className="text-sm font-bold text-white leading-snug line-clamp-2">{n[lang].title}</p>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function OrgChartsPage({ lang, onSelectRole }) {
+  const [areaId, setAreaId] = useState("dev");
+  const tree = useMemo(() => buildAreaTree(areaId), [areaId]);
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <div className="glass rounded-2xl p-6 mb-6">
+        <h2 className="text-2xl font-extrabold text-white mb-1">{t(lang, "orgChartsTitle")}</h2>
+        <p className="text-slate-400 text-sm max-w-2xl mb-4">{t(lang, "orgChartsSubtitle")}</p>
+        <div className="flex flex-wrap gap-2">
+          {AREAS.map(a => (
+            <button
+              key={a.id}
+              onClick={() => setAreaId(a.id)}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors flex items-center gap-1.5 ${
+                areaId === a.id ? "text-slate-900" : "text-slate-300 border-slate-700 hover:border-slate-500"
+              }`}
+              style={areaId === a.id ? { background: a.color, borderColor: a.color } : {}}
+            >
+              <span>{a.icon}</span>{a[lang].name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="glass rounded-2xl p-8 overflow-x-auto">
+        <div className="min-w-max py-4 flex justify-center">
+          <OrgChartCanvas tree={tree} lang={lang} onSelect={onSelectRole} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============ Glossary Page ============ */
+function GlossaryPage({ lang, onOpenSkill }) {
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [expanded, setExpanded] = useState(null);
+
+  const filtered = useMemo(() => {
+    return GLOSSARY.filter(g => {
+      if (category && g.category !== category) return false;
+      if (search.trim()) {
+        const q = search.trim().toLowerCase();
+        const hay = (g[lang].term + " " + g[lang].def).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => a[lang].term.localeCompare(b[lang].term));
+  }, [search, category, lang]);
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+      <div className="glass rounded-2xl p-6 mb-6">
+        <h2 className="text-2xl font-extrabold text-white mb-1">{t(lang, "glossaryTitle")}</h2>
+        <p className="text-slate-400 text-sm max-w-2xl mb-4">{t(lang, "glossarySubtitle")}</p>
+        <input
+          type="text"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder={t(lang, "glossarySearchPlaceholder")}
+          className="w-full bg-slate-900/70 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/60 mb-4"
+        />
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => setCategory("")}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${category === "" ? "bg-cyan-500 text-slate-900 border-cyan-500" : "text-slate-300 border-slate-700 hover:border-slate-500"}`}
+          >{t(lang, "glossaryAllCategories")}</button>
+          {CATEGORY_ORDER.map(c => (
+            <button
+              key={c}
+              onClick={() => setCategory(c)}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${category === c ? "bg-cyan-500 text-slate-900 border-cyan-500" : "text-slate-300 border-slate-700 hover:border-slate-500"}`}
+            >{catLabel(lang, c)}</button>
+          ))}
+        </div>
+      </div>
+
+      <p className="text-xs text-slate-500 px-1 mb-3">{filtered.length} {t(lang, "glossaryResultsCount")}</p>
+
+      {filtered.length === 0 && (
+        <div className="glass rounded-2xl p-8 text-center text-sm text-slate-400">{t(lang, "glossaryNoResults")}</div>
+      )}
+
+      <div className="grid sm:grid-cols-2 gap-3">
+        {filtered.map(g => {
+          const isOpen = expanded === g.id;
+          return (
+            <div key={g.id} className="glass rounded-xl p-4 border border-transparent hover:border-slate-700 transition-colors">
+              <button className="w-full text-left" onClick={() => setExpanded(isOpen ? null : g.id)}>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] uppercase tracking-wide font-semibold text-cyan-400">{catLabel(lang, g.category)}</span>
+                    <h3 className="font-bold text-white mt-0.5">{g[lang].term}</h3>
+                  </div>
+                  <span className="text-slate-500 text-sm mt-1">{isOpen ? "−" : "+"}</span>
+                </div>
+                {!isOpen && <p className="text-sm text-slate-400 mt-1.5 line-clamp-2">{g[lang].def}</p>}
+              </button>
+              {isOpen && (
+                <div className="fade-in mt-2">
+                  <p className="text-sm text-slate-200 leading-relaxed">{g[lang].def}</p>
+                  <div className="mt-3 rounded-lg bg-cyan-500/10 border border-cyan-500/20 p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-cyan-300 mb-1">{t(lang, "example")}</p>
+                    <p className="text-slate-200 text-xs leading-relaxed">{g[lang].example}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ============ App ============ */
+function App() {
+  const [lang, setLangState] = useState(() => localStorage.getItem("techroles_lang") || "es");
+  const [page, setPage] = useState("roles");
+  const [selectedRoleId, setSelectedRoleId] = useState(null);
+  const [jumpAreaId, setJumpAreaId] = useState("");
+  const [openSkillId, setOpenSkillId] = useState(null);
+
+  const setLang = (l) => { setLangState(l); localStorage.setItem("techroles_lang", l); };
+
+  const handleSelectRoleFromChart = (roleId) => {
+    const role = roleById[roleId];
+    setSelectedRoleId(roleId);
+    setJumpAreaId(role ? role.areaId : "");
+    setPage("roles");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header lang={lang} setLang={setLang} page={page} setPage={setPage} />
+
+      {page === "roles" && (
+        <RolesPage
+          lang={lang}
+          selectedRoleId={selectedRoleId}
+          setSelectedRoleId={setSelectedRoleId}
+          initialAreaId={jumpAreaId}
+          onOpenSkill={setOpenSkillId}
+        />
+      )}
+      {page === "orgcharts" && (
+        <OrgChartsPage lang={lang} onSelectRole={handleSelectRoleFromChart} />
+      )}
+      {page === "glossary" && (
+        <GlossaryPage lang={lang} onOpenSkill={setOpenSkillId} />
+      )}
+
+      <footer className="mt-auto py-6 text-center text-xs text-slate-600">
+        {t(lang, "footerText")}
+      </footer>
+
+      <SkillModal skillId={openSkillId} lang={lang} onClose={() => setOpenSkillId(null)} />
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+</script>
+</body>
+</html>
